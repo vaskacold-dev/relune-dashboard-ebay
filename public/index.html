@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sellore — eBay Market Intelligence Dashboard</title>
+<link rel="icon" type="image/jpeg" href="relune.jpeg" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="relune.jpeg" class="logo-mark" alt="Sellore logo" width="32" height="32" />
+      <div class="brand-text">
+        <span class="brand-name">Sellore</span>
+        <span class="brand-sub">Market Intelligence</span>
+      </div>
+    </div>
+
+    <ul class="nav-list" id="navList">
+      <div class="nav-section-label">Research</div>
+      <li class="nav-item active" data-page="overview"><span class="dot"></span> Dashboard Overview</li>
+      <li class="nav-item" data-page="pricing"><span class="dot"></span> Pricing Intelligence</li>
+      <li class="nav-item" data-page="demand"><span class="dot"></span> Demand &amp; Timing</li>
+      <li class="nav-item" data-page="competition"><span class="dot"></span> Competition Intelligence</li>
+      <li class="nav-item" data-page="buyer"><span class="dot"></span> Buyer Intelligence</li>
+      <li class="nav-item" data-page="keyword"><span class="dot"></span> Keyword Intelligence</li>
+      <li class="nav-item" data-page="product"><span class="dot"></span> Product Intelligence</li>
+      <li class="nav-item" data-page="strategy"><span class="dot"></span> Strategy Center</li>
+
+      <div class="nav-section-label">Manage</div>
+      <li class="nav-item" data-page="saved"><span class="dot"></span> Saved Products</li>
+      <li class="nav-item" data-page="reports"><span class="dot"></span> Reports</li>
+      <li class="nav-item" data-page="settings"><span class="dot"></span> API Settings</li>
+    </ul>
+
+    <div class="sidebar-footer">Sellore v1.0 &middot; Real-time data via eBay Browse API</div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div style="flex:1; min-width:0;">
+          <div class="search-card">
+            <div class="search-row">
+              <div class="search-input-wrap">
+                <input type="text" id="searchInput" placeholder="Search product, e.g. exhaust yamaha r3, vintage levi 501, nike air jordan 1" />
+              </div>
+              <select class="select-control" id="conditionFilter">
+                <option value="ALL">Condition: All</option>
+                <option value="NEW">Condition: New</option>
+                <option value="USED">Condition: Used</option>
+              </select>
+              <select class="select-control" id="marketplaceFilter">
+                <option value="US">Marketplace: US</option>
+                <option value="UK">Marketplace: UK</option>
+                <option value="GLOBAL">Marketplace: Global</option>
+              </select>
+              <button class="btn-analyze" id="analyzeBtn">Analyze</button>
+            </div>
+            <div class="chips-row">
+              <span class="chip" data-chip="exhaust yamaha r3">exhaust yamaha r3</span>
+              <span class="chip" data-chip="vintage levi 501">vintage levi 501</span>
+              <span class="chip" data-chip="nike air jordan 1">nike air jordan 1</span>
+              <span class="chip" data-chip="iphone 13 pro max">iphone 13 pro max</span>
+              <span class="chip" data-chip="pokemon card charizard">pokemon card charizard</span>
+              <span class="chip" data-chip="vintage rolex watch">vintage rolex watch</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <div class="empty-state" id="emptyState">
+        <div class="emoji">🔎</div>
+        <div style="font-weight:600; font-size:15px; margin-bottom:4px;">No product analyzed yet</div>
+        <div>Type a product name above and click <strong>Analyze</strong>, or pick one of the Quick Suggestions below.</div>
+        <div class="empty-chips">
+          <span class="chip" data-chip="exhaust yamaha r3">exhaust yamaha r3</span>
+          <span class="chip" data-chip="vintage levi 501">vintage levi 501</span>
+          <span class="chip" data-chip="nike air jordan 1">nike air jordan 1</span>
+          <span class="chip" data-chip="iphone 13 pro max">iphone 13 pro max</span>
+        </div>
+      </div>
+
+      <div id="pages" style="display:none;">
+
+        <!-- ============ OVERVIEW ============ -->
+        <section data-content="overview">
+          <div class="section-title" id="overviewTitle">Dashboard Overview</div>
+          <div class="section-subtitle">Market viability summary based on real-time eBay data, powered by AI analysis.</div>
+
+          <div class="grid grid-3" id="scoreGrid"></div>
+
+          <div class="grid grid-2" style="margin-top:14px;">
+            <div class="card">
+              <div class="card-title">Market Summary</div>
+              <div id="marketSummary" class="loading-state">Loading AI analysis...</div>
+            </div>
+            <div class="card">
+              <div class="card-title">Product Health &amp; Recommended Action</div>
+              <div id="healthBlock" class="loading-state">Loading AI analysis...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ PRICING ============ -->
+        <section data-content="pricing">
+          <div class="section-title">Pricing Intelligence</div>
+          <div class="section-subtitle">Calculated from asking prices on active eBay listings (not sold prices — eBay does not expose sold pricing via public API).</div>
+
+          <div class="kpi-row" id="pricingKpis"></div>
+
+          <div class="grid grid-2">
+            <div class="card module-card pricing">
+              <div class="card-title">Price Distribution</div>
+              <canvas id="priceHistogramChart" height="220"></canvas>
+            </div>
+            <div class="card module-card pricing">
+              <div class="card-title">Buy It Now vs Auction</div>
+              <canvas id="binAuctionChart" height="220"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ DEMAND ============ -->
+        <section data-content="demand">
+          <div class="section-title">Demand &amp; Timing</div>
+          <div class="section-subtitle">Sold/completed listing data requires a third-party Scraper API. eBay's official Finding API was decommissioned in February 2025.</div>
+          <div id="demandBody"></div>
+        </section>
+
+        <!-- ============ COMPETITION ============ -->
+        <section data-content="competition">
+          <div class="section-title">Competition Intelligence</div>
+          <div class="section-subtitle">Market density and concentration, based on sellers in active listings.</div>
+
+          <div class="kpi-row" id="competitionKpis"></div>
+
+          <div class="grid grid-2">
+            <div class="card module-card competition">
+              <div class="card-title">Top Sellers by Active Listing Count</div>
+              <div id="topSellersList"></div>
+            </div>
+            <div class="card module-card competition">
+              <div class="card-title">Entry Barrier Assessment (AI)</div>
+              <div id="entryBarrierBlock" class="loading-state">Loading AI analysis...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ BUYER ============ -->
+        <section data-content="buyer">
+          <div class="section-title">Buyer Intelligence</div>
+          <div class="section-subtitle">Location-based signals from active listings. Note: eBay does not expose buyer location data to other sellers via public API — what's shown is seller location as a market proxy.</div>
+          <div id="buyerBody"></div>
+        </section>
+
+        <!-- ============ KEYWORD ============ -->
+        <section data-content="keyword">
+          <div class="section-title">Keyword Intelligence</div>
+          <div class="section-subtitle">Word frequency analysis extracted from titles of real active listings on eBay right now.</div>
+
+          <div class="grid grid-2">
+            <div class="card module-card keyword">
+              <div class="card-title">Power Keywords</div>
+              <div id="powerKeywords"></div>
+            </div>
+            <div class="card module-card keyword">
+              <div class="card-title">AI-Optimized Listing Title</div>
+              <div id="optimizedTitleBlock" class="loading-state">Loading AI analysis...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ PRODUCT ============ -->
+        <section data-content="product">
+          <div class="section-title">Product Intelligence</div>
+          <div class="section-subtitle">Condition breakdown across current active listings.</div>
+          <div id="productBody"></div>
+        </section>
+
+        <!-- ============ STRATEGY ============ -->
+        <section data-content="strategy">
+          <div class="section-title">Strategy Center</div>
+          <div class="section-subtitle">AI-generated insights and action plans based on the live eBay data above.</div>
+
+          <div class="card final-rec" id="finalRecCard" style="margin-bottom:16px;">
+            <div class="loading-state">Loading final recommendation...</div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-title">5 AI Insights</div>
+              <ul class="insight-list" id="insightList"><li class="loading-state">Loading...</li></ul>
+            </div>
+            <div class="card">
+              <div class="card-title">5 Action Plans</div>
+              <ul class="action-list" id="actionList"><li class="loading-state">Loading...</li></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SAVED ============ -->
+        <section data-content="saved">
+          <div class="section-title">Saved Products</div>
+          <div class="section-subtitle">Saved locally in this browser. Not synced across devices.</div>
+          <div class="card">
+            <div id="savedList"><div class="empty-state"><div class="emoji">📌</div>No saved products yet.</div></div>
+          </div>
+        </section>
+
+        <!-- ============ REPORTS ============ -->
+        <section data-content="reports">
+          <div class="section-title">Reports</div>
+          <div class="section-subtitle">Export analysis results for the current product.</div>
+          <div class="card" style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button class="btn-secondary" id="exportCsvBtn">⬇️ Export CSV (Excel)</button>
+            <button class="btn-secondary" id="exportPdfBtn">🖨️ Export PDF (Print)</button>
+          </div>
+          <div class="banner info" style="margin-top:14px;">The CSV contains all listings retrieved from eBay in the last analysis. PDF export uses your browser's print dialog — select "Save as PDF".</div>
+        </section>
+
+        <!-- ============ SETTINGS ============ -->
+        <section data-content="settings">
+          <div class="section-title">API Settings</div>
+          <div class="section-subtitle">Credentials are stored as Environment Variables in Netlify — never in the browser.</div>
+
+          <div class="card">
+            <div class="api-row">
+              <div>
+                <div class="api-name"><span class="status-dot unknown" id="dotEbay"></span>eBay Browse API</div>
+                <div class="api-desc">Active listings, prices, competitors, and direct product links.</div>
+              </div>
+              <button class="btn-secondary" id="checkEbayBtn">Test Connection</button>
+            </div>
+            <div class="api-row">
+              <div>
+                <div class="api-name"><span class="status-dot unknown" id="dotDeepseek"></span>DeepSeek AI</div>
+                <div class="api-desc">AI Insight &amp; Strategy Center analysis.</div>
+              </div>
+              <button class="btn-secondary" id="checkDeepseekBtn">Test Connection</button>
+            </div>
+            <div class="api-row">
+              <div>
+                <div class="api-name"><span class="status-dot unknown" id="dotScraper"></span>Scraper API <span class="tag gray" style="margin-left:6px;">Optional</span></div>
+                <div class="api-desc">Sold/completed listing data for Demand &amp; Timing module.</div>
+              </div>
+              <button class="btn-secondary" id="checkScraperBtn">Test Connection</button>
+            </div>
+          </div>
+
+          <div class="banner warn" style="margin-top:16px;">
+            To add or update API keys, go to <strong>Netlify Dashboard → Site configuration → Environment variables</strong>. Client secrets are never sent to the browser. See README.md for the full list of variable names.
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
